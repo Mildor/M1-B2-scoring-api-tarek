@@ -90,17 +90,42 @@ async def info() -> dict:
     sklearn_version, dataset_sha256, metrics_holdout) plus api_version.
     """
     # TODO — Implement (cf. mini-cours 05_Versionning_modele_essentiel.md)
-    raise NotImplementedError("Implement /info endpoint")
+    # raise NotImplementedError("Implement /info endpoint")
+    return {
+        "model_version": app.state.metadata["model_version"],
+        "created_at": app.state.metadata["created_at"],
+        "sklearn_version": app.state.metadata["sklearn_version"],
+        "dataset_sha256": app.state.metadata["dataset_sha256"],
+        "metrics_holdout": app.state.metadata["metrics_holdout"],
+        "api_version": app.version,
+    }
 
 
 @app.post("/predict", response_model=Prediction, status_code=status.HTTP_200_OK)
 async def predict(application: LoanApplication, request: Request) -> Prediction:
-    """Predict default risk for one loan application.
+    """Predict default risk for one loan application."""
+    request_id = getattr(request.state, "request_id", "")
+    model = getattr(app.state, "model", None)
+    if model is None:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Model not loaded",
+        )
 
-    TODO — Implement:
-      1. Convert application to a single-row DataFrame
-      2. Call model.predict() and model.predict_proba()
-      3. Return Prediction with request_id from request.state
-    """
-    # TODO — Implement (cf. mini-cours 01_FastAPI_Pydantic_ml_essentiel.md)
-    raise NotImplementedError("Implement /predict endpoint")
+    try:
+        df = pd.DataFrame([application.model_dump()])
+        prediction = int(model.predict(df)[0])
+        probability = float(model.predict_proba(df)[0][1])
+    except Exception as exc:
+        logger.bind(request_id=request_id).exception("Model prediction failed")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Model prediction error",
+        ) from exc
+
+    return Prediction(
+        prediction=prediction,
+        probability=probability,
+        model_version=app.state.metadata["model_version"],
+        request_id=request_id,
+    )
