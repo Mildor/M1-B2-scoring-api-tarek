@@ -21,8 +21,7 @@ def client() -> TestClient:
 
 @pytest.fixture
 def valid_payload() -> dict:
-    """Valid loan application payload.
-    """
+    """Valid loan application payload."""
     return {
         "loan_amnt": 7600,
         "installment": 250.22,

@@ -85,12 +85,7 @@ async def health() -> HealthResponse:
 @app.get("/info")
 async def info() -> dict:
     """Return loaded model metadata.
-
-    TODO — Return the 5 required metadata keys (model_version, created_at,
-    sklearn_version, dataset_sha256, metrics_holdout) plus api_version.
     """
-    # TODO — Implement (cf. mini-cours 05_Versionning_modele_essentiel.md)
-    # raise NotImplementedError("Implement /info endpoint")
     return {
         "model_version": app.state.metadata["model_version"],
         "created_at": app.state.metadata["created_at"],
