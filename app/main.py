@@ -11,7 +11,9 @@ from pathlib import Path
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Request, status
+from fastapi import Depends, FastAPI, HTTPException, Request, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import HTTPBearer
 from loguru import logger
 
 from app.middleware import LoggingMiddleware
@@ -69,6 +71,15 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.add_middleware(LoggingMiddleware)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://localhost:8000"],
+    allow_credentials=True,
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
+
+bearer_scheme = HTTPBearer(auto_error=False)
 
 
 # --- Routes -----------------------------------------------------------------
@@ -96,7 +107,12 @@ async def info() -> dict:
     }
 
 
-@app.post("/predict", response_model=Prediction, status_code=status.HTTP_200_OK)
+@app.post(
+    "/predict",
+    response_model=Prediction,
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(bearer_scheme)],
+)
 async def predict(application: LoanApplication, request: Request) -> Prediction:
     """Predict default risk for one loan application."""
     request_id = getattr(request.state, "request_id", "")
