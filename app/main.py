@@ -5,6 +5,7 @@ TODO — Complete the routes /info and /predict.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -24,8 +25,10 @@ from app.schemas import HealthResponse, LoanApplication, Prediction
 LOGS_DIR = Path(__file__).parent.parent / "logs"
 LOGS_DIR.mkdir(exist_ok=True)
 
+LOG_LEVEL = (os.getenv("LOG_LEVEL") or "INFO").upper()
+
 logger.remove()
-logger.add(sys.stderr, level="INFO", colorize=True)
+logger.add(sys.stderr, level=LOG_LEVEL, colorize=True)
 logger.add(
     LOGS_DIR / "api.log",
     rotation="10 MB",
@@ -134,9 +137,15 @@ async def predict(application: LoanApplication, request: Request) -> Prediction:
             detail="Model prediction error",
         ) from exc
 
+    model_version = app.state.metadata["model_version"]
+    logger.bind(request_id=request_id, model_version=model_version).info(
+        "Prediction served ({model_version})",
+        model_version=model_version,
+    )
+
     return Prediction(
         prediction=prediction,
         probability=probability,
-        model_version=app.state.metadata["model_version"],
+        model_version=model_version,
         request_id=request_id,
     )
