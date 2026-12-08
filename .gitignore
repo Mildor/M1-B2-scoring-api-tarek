@@ -34,3 +34,6 @@ logs/*.gz
 # Variables d'env
 .env
 .env.local
+
+# Docker dev
+compose.dev.yml
