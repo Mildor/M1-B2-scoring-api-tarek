@@ -38,3 +38,45 @@ def valid_payload() -> dict:
         "verification_status": "Verified",
         "purpose": "debt_consolidation",
     }
+
+
+@pytest.fixture
+def wrong_type_payload() -> dict:
+    """Wrong type loan application payload."""
+    return {
+        "loan_amnt": "string instead of int",
+        "installment": 250.22,
+        "int_rate": 11.39,
+        "annual_inc": 72500,
+        "dti": 13.12,
+        "delinq_2yrs": 1,
+        "fico_range_low": 725,
+        "revol_util": 48.0,
+        "term": "36 months",
+        "grade": "B",
+        "emp_length": "3 years",
+        "home_ownership": "MORTGAGE",
+        "verification_status": "Verified",
+        "purpose": "debt_consolidation",
+    }
+    
+    
+@pytest.fixture
+def out_of_bounds_payload() -> dict:
+    """Wrong type loan application payload."""
+    return {
+        "loan_amnt": -100,
+        "installment": 250.22,
+        "int_rate": 11.39,
+        "annual_inc": 72500,
+        "dti": 13.12,
+        "delinq_2yrs": 1,
+        "fico_range_low": 725,
+        "revol_util": 48.0,
+        "term": "36 months",
+        "grade": "B",
+        "emp_length": "3 years",
+        "home_ownership": "MORTGAGE",
+        "verification_status": "Verified",
+        "purpose": "debt_consolidation",
+    }
