@@ -5,7 +5,6 @@ Optional: an /info test, an out-of-bounds test (e.g. negative loan_amnt).
 """
 from __future__ import annotations
 
-import pytest
 from fastapi.testclient import TestClient
 
 

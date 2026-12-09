@@ -1,7 +1,4 @@
-"""Pyrenex Risk API — entry point.
-
-TODO — Complete the routes /info and /predict.
-"""
+"""Pyrenex Risk API — entry point."""
 from __future__ import annotations
 
 import json
